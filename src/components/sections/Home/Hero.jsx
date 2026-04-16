@@ -109,7 +109,7 @@ export default function Hero() {
       >
         {/* TOP SECTION */}
         <div className="max-w-[1450px] mx-auto min-h-[620px] grid lg:grid-cols-2 items-center px-4 lg:px-8">
-          
+
           {/* LEFT IMAGE EXACT POSITION */}
           <div className="relative flex items-end justify-start h-full">
             <img
@@ -149,9 +149,12 @@ export default function Hero() {
             </div>
 
             <div className="flex items-center gap-5 mt-6 flex-wrap">
-              <button className="bg-[#ffe100] hover:bg-yellow-300 transition px-7 py-3 rounded-full font-bold text-[14px] shadow">
+              <a
+                href="/createprojectreport"
+                className="bg-[#ffe100] hover:bg-yellow-300 transition px-7 py-3 rounded-full font-bold text-[14px] shadow inline-block"
+              >
                 Get Started For Free
-              </button>
+              </a>
 
               <a
                 href="#"
@@ -229,45 +232,38 @@ export default function Hero() {
           ))}
         </div>
       </section>
+      {/* CHAT BUTTON */}
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
+        {chatOpen && (
+          <div className="bg-[#ffe100] text-black rounded-2xl rounded-br-none shadow-xl px-4 py-3 w-[190px]">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold">
+                Chat with a live agent!
+              </span>
 
-     // 1️⃣ ADD THIS IMPORT AT TOP
-import chatButtonImg from "../../../assets/images/HomeImages/chat-button.png";
+              <button
+                onClick={() => setChatOpen(false)}
+                className="text-black/60"
+              >
+                ×
+              </button>
+            </div>
 
-
-// 2️⃣ REPLACE ONLY CHAT BUTTON SECTION WITH THIS
-
-{/* CHAT BUTTON */}
-<div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
-  {chatOpen && (
-    <div className="bg-[#ffe100] text-black rounded-2xl rounded-br-none shadow-xl px-4 py-3 w-[190px]">
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold">
-          Chat with a live agent!
-        </span>
+            <p className="text-[10px] text-black/60 mt-1">ACTIVE NOW</p>
+          </div>
+        )}
 
         <button
-          onClick={() => setChatOpen(false)}
-          className="text-black/60"
+          onClick={() => setChatOpen(!chatOpen)}
+          className="w-[74px] h-[74px] flex items-center justify-center"
         >
-          ×
+          <img
+            src={chatButtonImg}
+            alt="Chat"
+            className="w-full h-full object-contain drop-shadow-2xl"
+          />
         </button>
       </div>
-
-      <p className="text-[10px] text-black/60 mt-1">ACTIVE NOW</p>
-    </div>
-  )}
-
-  <button
-    onClick={() => setChatOpen(!chatOpen)}
-    className="w-[74px] h-[74px] flex items-center justify-center"
-  >
-    <img
-      src={chatButtonImg}
-      alt="Chat"
-      className="w-full h-full object-contain drop-shadow-2xl"
-    />
-  </button>
-</div>
     </>
   );
 }
