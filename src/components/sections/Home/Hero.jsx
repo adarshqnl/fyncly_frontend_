@@ -3,6 +3,25 @@ import { useState, useEffect } from "react";
 import heroIllustration from "../../../assets/images/HomeImages/HeroImage.png";
 import chatButtonImg from "../../../assets/images/chaticon.png"
 
+// ── WhatsApp config ──────────────────────────────────────────────
+const WHATSAPP_NUMBER = "9846333075" // format: country code + number, no +
+
+function openWhatsApp() {
+  const user = JSON.parse(localStorage.getItem("user") || "null")
+  let msg
+  if (user) {
+    msg =
+      `Hi Fyncly Team! I have an enquiry.%0A%0A` +
+      `Name: ${user.name || ""}%0A` +
+      `Email: ${user.email || ""}%0A` +
+      (user.phone ? `Phone: ${user.phone}%0A` : "") +
+      `%0APlease assist me.`
+  } else {
+    msg = "Hi Fyncly Team! I have an enquiry. Please assist me."
+  }
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank")
+}
+
 // ICONS
 import shieldIcon from "../../../assets/images/icons/ContainerIcon.jpg";
 import targetIcon from "../../../assets/images/icons/divicon.jpg";
@@ -150,14 +169,14 @@ export default function Hero() {
 
             <div className="flex items-center gap-5 mt-6 flex-wrap">
               <a
-                href="/createprojectreport"
+                href="/createproject"
                 className="bg-[#ffe100] hover:bg-yellow-300 transition px-7 py-3 rounded-full font-bold text-[14px] shadow inline-block"
               >
                 Get Started For Free
               </a>
 
               <a
-                href="#"
+                href="/blog"
                 className="text-[14px] text-gray-700 underline"
               >
                 How it works
@@ -165,7 +184,7 @@ export default function Hero() {
             </div>
 
             {/* TRUSTED */}
-            <div className="flex items-end gap-8 mt-7 flex-wrap">
+            {/* <div className="flex items-end gap-8 mt-7 flex-wrap">
               <div>
                 <p className="text-[10px] text-gray-500">Trusted by...</p>
 
@@ -197,7 +216,7 @@ export default function Hero() {
                   <StarRating />
                 </div>
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
 
@@ -235,26 +254,30 @@ export default function Hero() {
       {/* CHAT BUTTON */}
       <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
         {chatOpen && (
-          <div className="bg-[#ffe100] text-black rounded-2xl rounded-br-none shadow-xl px-4 py-3 w-[190px]">
+          <div
+            onClick={openWhatsApp}
+            className="bg-[#ffe100] text-black rounded-2xl rounded-br-none shadow-xl px-4 py-3 w-[190px] cursor-pointer hover:brightness-95 transition"
+          >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold">
                 Chat with a live agent!
               </span>
-
               <button
-                onClick={() => setChatOpen(false)}
-                className="text-black/60"
+                onClick={(e) => { e.stopPropagation(); setChatOpen(false); }}
+                className="text-black/60 hover:text-black"
               >
                 ×
               </button>
             </div>
-
-            <p className="text-[10px] text-black/60 mt-1">ACTIVE NOW</p>
+            <p className="text-[10px] text-black/60 mt-1 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block animate-pulse" />
+              ACTIVE NOW · Tap to chat on WhatsApp
+            </p>
           </div>
         )}
 
         <button
-          onClick={() => setChatOpen(!chatOpen)}
+          onClick={() => { setChatOpen(!chatOpen); openWhatsApp(); }}
           className="w-[74px] h-[74px] flex items-center justify-center"
         >
           <img

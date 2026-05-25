@@ -1,8 +1,13 @@
 // Footer.jsx
 import React from 'react';
 import { Share2, Mail, Globe } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 
 const Footer = () => {
+  const location = useLocation();
+  // Hide on admin — it has its own full-screen layout
+  if (location.pathname.startsWith('/admin')) return null;
+
   return (
     <footer className="bg-[#0a0a0a] text-gray-400 py-16 px-8 font-sans">
       <div className="max-w-7xl mx-auto">
@@ -31,7 +36,7 @@ const Footer = () => {
           <div>
             <h3 className="text-white text-xs font-bold uppercase tracking-widest mb-6">Products</h3>
             <ul className="space-y-4 text-sm">
-              <li><a href="#" className="hover:text-white transition-colors">Project Report</a></li>
+              <li><Link to="/createproject" className="hover:text-white transition-colors">Project Report</Link></li>
             </ul>
           </div>
 
@@ -39,10 +44,10 @@ const Footer = () => {
           <div>
             <h3 className="text-white text-xs font-bold uppercase tracking-widest mb-6">Company</h3>
             <ul className="space-y-4 text-sm">
-              <li><a href="#" className="hover:text-white transition-colors">For Professionals</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Contact</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Pricing</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Blog</a></li>
+              <li><Link to="/services" className="hover:text-white transition-colors">For Professionals</Link></li>
+              <li><Link to="/contact"  className="hover:text-white transition-colors">Contact</Link></li>
+              <li><Link to="/pricing"  className="hover:text-white transition-colors">Pricing</Link></li>
+              <li><Link to="/blog"     className="hover:text-white transition-colors">Blog</Link></li>
             </ul>
           </div>
 
@@ -50,7 +55,7 @@ const Footer = () => {
           <div>
             <h3 className="text-white text-xs font-bold uppercase tracking-widest mb-6">Resources</h3>
             <ul className="space-y-4 text-sm">
-              <li><a href="#" className="hover:text-white transition-colors">Blog</a></li>
+              <li><Link to="/blog" className="hover:text-white transition-colors">Blog</Link></li>
             </ul>
           </div>
 

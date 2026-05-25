@@ -1,5 +1,6 @@
 // PricingSection.jsx
 import { CheckCircle2, ChevronRight, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export default function PricingSection() {
   const plans = [
@@ -63,10 +64,10 @@ export default function PricingSection() {
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <button className="h-10 px-5 rounded-lg bg-white border border-[#ececec] shadow-sm text-[14px] text-[#222] flex items-center gap-2 hover:shadow-md transition">
+              <Link to="/contact" className="h-10 px-5 rounded-lg bg-white border border-[#ececec] shadow-sm text-[14px] text-[#222] flex items-center gap-2 hover:shadow-md transition">
                 Contact Us
                 <ChevronRight size={15} />
-              </button>
+              </Link>
 
               <span className="text-[13px] text-[#8a8a8a]">
                 • For enterprise-level purchases
@@ -115,16 +116,17 @@ export default function PricingSection() {
                     {plan.desc}
                   </p>
 
-                  <button
+                  <Link
+                    to="/pricing"
                     className={`mt-6 h-11 px-5 rounded-xl text-[14px] font-medium flex items-center gap-2 transition ${
                       plan.active
                         ? "bg-[#ffd600] text-black hover:brightness-95"
-                        : "bg-[#e7e7e7] text-[#9a9a9a]"
+                        : "bg-[#e7e7e7] text-[#9a9a9a] hover:bg-[#d5d5d5]"
                     }`}
                   >
                     {plan.btn}
                     <ChevronRight size={16} />
-                  </button>
+                  </Link>
                 </div>
 
                 {/* RIGHT */}
@@ -152,7 +154,7 @@ export default function PricingSection() {
           To support businesses and individuals globally, we provide PPP-based
           pricing for our project report services. You may apply by submitting
           valid identification (business proof, student ID, or government ID)
-          via our Contact page for verification
+          via our <Link to="/contact" className="underline hover:text-[#555] transition">Contact page</Link> for verification
         </p>
       </div>
     </section>

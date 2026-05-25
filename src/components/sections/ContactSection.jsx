@@ -1,5 +1,5 @@
 // components/sections/ContactSection.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Mail,
   Phone,
@@ -16,62 +16,103 @@ export default function ContactSection() {
     name: "",
     email: "",
     phone: "",
+    service: "",
     message: "",
   });
 
+  const [services, setServices] = useState([]);
+
+  // Pre-fill name/email for logged-in users
+  const loggedInUser = JSON.parse(localStorage.getItem('user') || 'null');
+  const token = localStorage.getItem('token');
+
+  useEffect(() => {
+    if (loggedInUser) {
+      setForm(f => ({ ...f, name: loggedInUser.name || '', email: loggedInUser.email || '' }));
+    }
+    // Fetch active services for the dropdown
+    fetch("http://localhost:5000/api/services")
+      .then(r => r.json())
+      .then(d => setServices(d.services || []))
+      .catch(() => { });
+  }, []);
+
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const socials = [Globe, Share2, Link];
+
+  // ── Contact actions ──
+  const WHATSAPP_NUMBER = "919846333075"
+  const SUPPORT_EMAIL = "support@fyncly.com"
+  const MAP_URL = "https://www.google.com/maps/search/LuLu+Hypermarket+Edappally+Kochi+Kerala+682024"
 
   const supportCards = [
     {
       icon: Mail,
       title: "Email Support",
       subtitle: "Detailed inquiries and assistance",
-      detail: "support@fyncly.com",
+      detail: SUPPORT_EMAIL,
+      href: `https://mail.google.com/mail/?view=cm&to=${SUPPORT_EMAIL}&su=Enquiry`,
     },
     {
       icon: Phone,
       title: "Phone Support",
       subtitle: "Direct human interaction",
-      detail: "994566555",
+      detail: "+91 9846333075",
+      href: `tel:+919846333075`,
     },
     {
       icon: MessageSquare,
       title: "Live Chat",
-      subtitle: "Real-time instant help",
-      detail: "9am to 6pm",
+      subtitle: "Real-time instant help · 9am–6pm",
+      detail: "Chat on WhatsApp",
+      href: `https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20Fyncly%20Team!%20I%20have%20an%20enquiry.%20Please%20assist%20me.`,
     },
     {
       icon: MapPin,
       title: "Office Location",
       subtitle: "Headquarters address",
-      detail: "Kerala,India",
+      detail: "LuLu Mall, Edappally, Kochi",
+      href: MAP_URL,
     },
   ];
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setSubmitted(false);
+    setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!form.name || !form.email || !form.message) {
-      alert("Please fill required fields");
+      setError("Please fill in Name, Email and Message.");
       return;
     }
+    setLoading(true);
+    setError("");
+    try {
+      const headers = { "Content-Type": "application/json" };
+      // Send token if logged in so backend links message to user account
+      if (token) headers["Authorization"] = `Bearer ${token}`;
 
-    console.log(form);
-
-    setSubmitted(true);
-    setForm({
-      name: "",
-      email: "",
-      phone: "",
-      message: "",
-    });
+      const res = await fetch("http://localhost:5000/api/contact", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to send message");
+      setSubmitted(true);
+      // Only clear message + phone — keep name/email for logged-in users
+      setForm(f => ({ ...f, phone: "", service: "", message: "" }));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -104,7 +145,8 @@ export default function ContactSection() {
           {/* FORM */}
           <div className="pt-20">
             <form onSubmit={handleSubmit}>
-              <div className="grid md:grid-cols-3 gap-x-8 gap-y-8">
+              {/* Row 1 — Name + Email */}
+              <div className="grid md:grid-cols-2 gap-x-8 gap-y-8">
                 <div>
                   <label className="block text-[15px] text-black mb-3">
                     Your Name
@@ -130,7 +172,10 @@ export default function ContactSection() {
                     className="w-full bg-transparent border-0 border-b border-black/10 pb-3 outline-none focus:border-black text-[15px]"
                   />
                 </div>
+              </div>
 
+              {/* Row 2 — Phone + Service (service shown only when available) */}
+              <div className={`grid gap-x-8 gap-y-8 mt-8 ${services.length > 0 ? 'md:grid-cols-2' : 'md:grid-cols-1 max-w-xs'}`}>
                 <div>
                   <label className="block text-[15px] text-black mb-3">
                     Phone Number (optional)
@@ -144,34 +189,65 @@ export default function ContactSection() {
                   />
                 </div>
 
-                <div className="md:col-span-3 pt-3">
-                  <label className="block text-[15px] text-black mb-3">
-                    Message
-                  </label>
-                  <textarea
-                    rows="1"
-                    name="message"
-                    value={form.message}
-                    onChange={handleChange}
-                    className="w-full resize-none bg-transparent border-0 border-b border-black/10 pb-3 outline-none focus:border-black text-[15px]"
-                  />
-                </div>
+                {services.length > 0 && (
+                  <div>
+                    <label className="block text-[15px] text-black mb-3">
+                      Service
+                    </label>
+                    <div className="relative">
+                      <select
+                        name="service"
+                        value={form.service}
+                        onChange={handleChange}
+                        className={`w-full bg-transparent border-0 border-b border-black/10 pb-3 outline-none focus:border-black text-[15px] cursor-pointer appearance-none pr-6 ${form.service ? 'text-black' : 'text-black/30'}`}
+                      >
+                        <option value="" className="text-black/40">Select a service…</option>
+                        {services.map(s => (
+                          <option key={s.id} value={s.name} className="text-black">{s.name}</option>
+                        ))}
+                      </select>
+                      {/* Custom arrow */}
+                      <svg className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 text-black/30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+                  </div>
+                )}
+              </div>
 
-                <div className="md:col-span-3 pt-5">
-                  <button
-                    type="submit"
-                    className="h-[58px] px-7 rounded-full bg-[#111] text-white text-[14px] font-medium inline-flex items-center gap-2 hover:bg-black transition-all"
-                  >
-                    Leave us a Message
-                    <ArrowRight size={15} />
-                  </button>
+              {/* Row 3 — Message */}
+              <div className="mt-8">
+                <label className="block text-[15px] text-black mb-3">
+                  Message
+                </label>
+                <textarea
+                  rows="1"
+                  name="message"
+                  value={form.message}
+                  onChange={handleChange}
+                  className="w-full resize-none bg-transparent border-0 border-b border-black/10 pb-3 outline-none focus:border-black text-[15px]"
+                />
+              </div>
 
-                  {submitted && (
-                    <p className="mt-3 text-green-600 text-sm">
-                      Message sent successfully!
-                    </p>
-                  )}
-                </div>
+              {/* Row 4 — Submit */}
+              <div className="mt-8">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="h-[58px] px-7 rounded-full bg-[#111] text-white text-[14px] font-medium inline-flex items-center gap-2 hover:bg-black transition-all disabled:opacity-60"
+                >
+                  {loading ? "Sending…" : "Leave us a Message"}
+                  {!loading && <ArrowRight size={15} />}
+                </button>
+
+                {error && (
+                  <p className="mt-3 text-red-500 text-sm">{error}</p>
+                )}
+                {submitted && (
+                  <p className="mt-3 text-green-600 text-sm font-medium">
+                    ✅ Message sent! We'll get back to you shortly.
+                  </p>
+                )}
               </div>
             </form>
           </div>
@@ -202,10 +278,13 @@ export default function ContactSection() {
 
           {/* SUPPORT CARDS */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-12">
-            {supportCards.map(({ icon: Icon, title, subtitle, detail }, i) => (
-              <div
+            {supportCards.map(({ icon: Icon, title, subtitle, detail, href }, i) => (
+              <a
                 key={i}
-                className="bg-[#ffe600] rounded-[12px] px-4 pt-4 pb-5 min-h-[150px]"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-[#ffe600] rounded-[12px] px-4 pt-4 pb-5 min-h-[150px] block cursor-pointer hover:brightness-95 hover:shadow-md transition-all"
               >
                 <div className="w-9 h-9 rounded-lg bg-white flex items-center justify-center mb-5">
                   <Icon size={17} />
@@ -219,10 +298,10 @@ export default function ContactSection() {
                   {subtitle}
                 </p>
 
-                <p className="text-[15px] text-black mt-3 font-medium break-words">
+                <p className="text-[15px] text-black mt-3 font-medium break-words underline-offset-2 hover:underline">
                   {detail}
                 </p>
-              </div>
+              </a>
             ))}
           </div>
         </div>
